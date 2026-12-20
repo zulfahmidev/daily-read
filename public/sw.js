@@ -6,7 +6,7 @@
 const VERSION = 'v1';
 const STATIC_CACHE = `daily-read-static-${VERSION}`;
 const PAGE_CACHE = `daily-read-pages-${VERSION}`;
-const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/logo.svg', '/manifest.webmanifest'];
+const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/logo.svg', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));

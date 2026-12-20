@@ -8,7 +8,7 @@ class PwaTest extends TestCase
 {
     public function test_manifest_is_installable(): void
     {
-        $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
+        $manifest = json_decode(file_get_contents(public_path('manifest.json')), true, flags: JSON_THROW_ON_ERROR);
 
         $this->assertSame('Daily Read', $manifest['name']);
         $this->assertSame('standalone', $manifest['display']);
@@ -32,6 +32,6 @@ class PwaTest extends TestCase
 
     public function test_layout_links_manifest(): void
     {
-        $this->get('/login')->assertSee('rel="manifest" href="/manifest.webmanifest"', false);
+        $this->get('/login')->assertSee('rel="manifest" href="/manifest.json"', false);
     }
 }
