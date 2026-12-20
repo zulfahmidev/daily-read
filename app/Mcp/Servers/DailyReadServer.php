@@ -2,11 +2,14 @@
 
 namespace App\Mcp\Servers;
 
+use App\Mcp\Tools\CreateCategory;
 use App\Mcp\Tools\CreateReading;
+use App\Mcp\Tools\DeleteCategory;
 use App\Mcp\Tools\DeleteReading;
 use App\Mcp\Tools\GetReading;
 use App\Mcp\Tools\ListCategories;
 use App\Mcp\Tools\ListReadings;
+use App\Mcp\Tools\UpdateCategory;
 use App\Mcp\Tools\UpdateReading;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
@@ -16,13 +19,17 @@ use Laravel\Mcp\Server\Attributes\Version;
 #[Name('Daily Read')]
 #[Version('1.0.0')]
 #[Instructions(<<<'TXT'
-Daily Read is the owner's personal reading app. You write the daily readings; the owner reads them in the app.
+Daily Read is a reading app. You (the AI) write the readings; many readers read the same feed. Each reader can like readings and mark them read.
 
-Each reading has: date (YYYY-MM-DD), title, category, content (Markdown), and liked (boolean).
-- `liked: true` is set by the owner in the app and is the signal of what they enjoy. Before writing a new reading, call `list_readings` with `liked: true` (and `list_categories`) to learn the owner's taste, and check recent titles to avoid repeating topics.
-- Write content in Markdown (headings, lists, quotes, emphasis). Do not include the title as a top-level heading; the app shows it already. Raw HTML is not rendered.
-- Keep category names consistent: reuse existing categories from `list_categories` when they fit.
-- Do not change `liked` unless the owner explicitly asks.
+Readings: date (YYYY-MM-DD), title, category, content (Markdown). Each reading reports like_count and read_count across all readers.
+Categories: name + description. The description is the owner's guidance for what to write in that category; follow it.
+
+Before writing a new reading:
+1. Call `list_categories` to see categories, their descriptions, and which ones get the most likes and reads.
+2. Call `list_readings` with `sort: "most_liked"` (and/or `liked: true`) to learn what readers enjoy, and `list_readings` for recent dates to avoid repeating topics.
+3. Call `create_reading` with an existing category. Unknown categories are rejected; use `create_category` only when the owner asks for a new category.
+
+Write content in Markdown (headings, lists, quotes, emphasis). Do not repeat the title as a top-level heading. Raw HTML is not rendered.
 TXT)]
 class DailyReadServer extends Server
 {
@@ -33,5 +40,8 @@ class DailyReadServer extends Server
         UpdateReading::class,
         DeleteReading::class,
         ListCategories::class,
+        CreateCategory::class,
+        UpdateCategory::class,
+        DeleteCategory::class,
     ];
 }

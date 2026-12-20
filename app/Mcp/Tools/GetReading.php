@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get_reading')]
-#[Description('Get one reading by id, including its full Markdown content.')]
+#[Description('Get one reading by id, including its full Markdown content, like_count and read_count.')]
 #[IsReadOnly]
 class GetReading extends Tool
 {
@@ -20,7 +20,7 @@ class GetReading extends Tool
     {
         $data = $request->validate(['id' => ['required', 'integer']]);
 
-        $reading = Reading::find($data['id']);
+        $reading = Reading::with('category')->withStats()->find($data['id']);
 
         return $reading
             ? Response::json($reading->toMcpArray())
