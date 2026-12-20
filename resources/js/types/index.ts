@@ -1,40 +1,40 @@
-import { LucideIcon } from 'lucide-react';
-
-export interface Auth {
-    user: User;
-}
-
-export interface BreadcrumbItem {
-    title: string;
-    href: string;
-}
-
-export interface NavGroup {
-    title: string;
-    items: NavItem[];
-}
-
-export interface NavItem {
-    title: string;
-    url: string;
-    icon?: LucideIcon | null;
-    isActive?: boolean;
-}
-
-export interface SharedData {
-    name: string;
-    quote: { message: string; author: string };
-    auth: Auth;
-    [key: string]: unknown;
-}
-
 export interface User {
     id: number;
     name: string;
     email: string;
-    avatar?: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
-    [key: string]: unknown; // This allows for additional properties...
+}
+
+export interface SharedData {
+    name: string;
+    auth: { user: User | null };
+    [key: string]: unknown;
+}
+
+export interface ReadingSummary {
+    id: number;
+    date: string;
+    title: string;
+    category: string;
+    excerpt: string;
+    reading_time: number;
+    liked: boolean;
+}
+
+export interface Reading {
+    id: number;
+    date: string;
+    title: string;
+    category: string;
+    content: string;
+    reading_time: number;
+    liked: boolean;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    current_page: number;
+    last_page: number;
+    total: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 }
