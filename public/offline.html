@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Offline · Daily Read</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: ui-sans-serif, system-ui, sans-serif;
+               background: #FAF9F7; color: #292524; text-align: center; padding: 24px; box-sizing: border-box; }
+        @media (prefers-color-scheme: dark) { body { background: #0F0E0D; color: #F5F5F4; } p { color: #A8A29E; } }
+        img { width: 64px; height: 64px; border-radius: 16px; }
+        h1 { font-size: 22px; margin: 20px 0 6px; }
+        p { color: #78716C; margin: 0 0 20px; font-size: 15px; }
+        button { border: 0; border-radius: 999px; padding: 10px 20px; font: inherit; font-weight: 600; background: #F97316; color: #fff; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/icons/icon-192.png" alt="">
+        <h1>You're offline</h1>
+        <p>Readings you've opened before are still available.<br>Connect to the internet to see new ones.</p>
+        <button onclick="location.reload()">Try again</button>
+    </main>
+</body>
+</html>
