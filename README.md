@@ -1,13 +1,14 @@
 # Daily Read
 
-A private, installable reading app. Claude writes a reading every day through **MCP**; you read it in the app and **like** the ones you enjoy. Claude reads your likes back to learn your taste.
+An installable reading app. An AI assistant (Gemini, Claude, or any MCP client) writes a reading every day through **MCP**. Everyone reads the same feed, and each reader keeps their own **likes** and **read / unread** status. The AI reads the combined likes and reads back to learn what people enjoy.
 
 - Laravel 12 · Inertia 2 · React 19 · Tailwind 4 · SQLite
-- List page with title search, detail page with Markdown, estimated reading time
+- List page with title search, category chips, and status filter (All / Unread / Read / Liked)
+- Detail page with Markdown and estimated reading time. A reading is marked read automatically when you reach the end, and you can mark it read or unread by hand
+- Open registration. Likes and read status are per user
 - Light / dark / system theme
 - Installable PWA, and readings you've opened before stay available offline
-- Single owner account (no registration)
-- MCP server (`laravel/mcp`) with reading CRUD, protected by a secret token
+- MCP server (`laravel/mcp`) for managing readings and categories, protected by a secret token
 
 ---
 
@@ -18,8 +19,8 @@ A private, installable reading app. Claude writes a reading every day through **
 | `APP_KEY` | yes | Laravel encryption key. Generate: `php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"` |
 | `APP_URL` | yes | Public URL, e.g. `https://read.example.com` |
 | `APP_TIMEZONE` | recommended | Your timezone, e.g. `Asia/Jakarta`. Used as "today" when Claude creates a reading without a date. Default `UTC` |
-| `OWNER_EMAIL` | yes | Your login email |
-| `OWNER_PASSWORD` | yes | Your login password. To change it, update the variable and redeploy |
+| `OWNER_EMAIL` | yes | Owner login email. This account is created or updated on every start. Anyone else can sign up at `/register` |
+| `OWNER_PASSWORD` | yes | Owner login password. To change it, update the variable and redeploy |
 | `MCP_TOKEN` | yes | Secret for the MCP endpoint. Generate: `openssl rand -hex 32`. If empty, MCP is disabled |
 | `SESSION_LIFETIME` | no | Minutes, default `43200` (30 days) |
 | `SESSION_SECURE_COOKIE` | no | Default `true`. Set to `false` only when testing over plain HTTP |
@@ -57,12 +58,20 @@ Every time the container starts, it:
 
 ---
 
-## Connect Claude (MCP)
+## Connect your AI (MCP)
 
 The endpoint is `https://<your-domain>/mcp`. It accepts the token in either of two forms:
 
 - **Token in the URL:** `https://<your-domain>/mcp/<MCP_TOKEN>`. Use this for clients that can't send custom headers, such as custom connectors on Claude.ai or Claude Desktop.
 - **Bearer header:** `Authorization: Bearer <MCP_TOKEN>`.
+
+**Gemini (web app)**
+
+Open *Settings → Apps* (Connected apps), add a custom app, and paste the token URL below. This feature is English-only and depends on your account and region.
+
+```
+https://<your-domain>/mcp/<MCP_TOKEN>
+```
 
 **Claude.ai / Claude Desktop**
 
@@ -85,16 +94,21 @@ claude mcp add --transport http daily-read https://<your-domain>/mcp \
 
 | Tool | What it does |
 | --- | --- |
-| `list_readings` | List newest first, with excerpts. Filters: `search` (title), `category`, `liked`, `date_from`, `date_to`, `page`, `per_page` |
-| `get_reading` | One reading with its full Markdown content |
-| `create_reading` | `title`, `category`, `content` (Markdown), optional `date` (defaults to today) |
-| `update_reading` | Change any field by `id` |
+| `list_readings` | List with excerpts, `like_count` and `read_count` (summed over all readers). Filters: `search` (title), `category`, `liked` (liked by at least one reader), `date_from`, `date_to`. `sort`: `newest` or `most_liked`. Paging: `page`, `per_page` |
+| `get_reading` | One reading with its full Markdown content and counts |
+| `create_reading` | `title`, `category` (must already exist), `content` (Markdown), optional `date` (defaults to today) |
+| `update_reading` | Change title, category, content or date by `id` |
 | `delete_reading` | Delete by `id` |
-| `list_categories` | Categories with reading counts and like counts |
+| `list_categories` | Categories with description, reading count, like count and read count |
+| `create_category` | `name` and an optional `description`, which tells the AI what to write in that category |
+| `update_category` | Rename (`new_name`) or change the `description` |
+| `delete_category` | Delete a category. If it still has readings, pass `move_to` to move them to another category first |
 
 ### Example scheduled-task prompt
 
-> Every morning at 06:00: use the Daily Read connector. First call `list_categories` and `list_readings` with `liked: true` to understand what I enjoy, and `list_readings` for the last 14 days to avoid repeating topics. Then write one new reading (5–8 minutes long, in English, well-structured Markdown with a few subheadings, no top-level title heading) on a topic I'm likely to enjoy, occasionally stretching into a related area. Save it with `create_reading` using today's date and a fitting existing category.
+> Every morning at 06:00: use the Daily Read app. First call `list_categories` to read each category's description and see which categories get the most likes and reads. Then call `list_readings` with `sort: "most_liked"` to see what readers enjoy, and again for the last 14 days to avoid repeating topics. Write one new reading: 5–8 minutes long, in English, well-structured Markdown with a few subheadings, no top-level title heading. Follow the chosen category's description. Save it with `create_reading`, using today's date and an existing category.
+
+Set up the categories first, for example: *"Create a category News with the description: neutral summary of today's most important tech news, 3–5 minutes."*
 
 ---
 
