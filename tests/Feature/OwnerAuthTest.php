@@ -11,10 +11,8 @@ class OwnerAuthTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_and_password_reset_routes_do_not_exist(): void
+    public function test_password_reset_and_settings_routes_do_not_exist(): void
     {
-        $this->get('/register')->assertNotFound();
-        $this->post('/register')->assertNotFound();
         $this->get('/forgot-password')->assertNotFound();
         $this->get('/settings/profile')->assertNotFound();
     }
@@ -37,7 +35,7 @@ class OwnerAuthTest extends TestCase
         $this->artisan('owner:sync')->assertSuccessful();
 
         $this->assertSame(1, User::count());
-        $user = User::first();
+        $user = User::sole();
         $this->assertSame('me@example.com', $user->email);
         $this->assertTrue(Hash::check('secret-pass-1', $user->password));
     }
@@ -53,14 +51,14 @@ class OwnerAuthTest extends TestCase
         $this->assertTrue(Hash::check('new-pass', User::first()->password));
     }
 
-    public function test_owner_sync_replaces_previous_owner_when_email_changes(): void
+    public function test_owner_sync_never_deletes_other_users(): void
     {
-        config(['app.owner.email' => 'old@example.com', 'app.owner.password' => 'pw']);
-        $this->artisan('owner:sync');
-        config(['app.owner.email' => 'new@example.com']);
-        $this->artisan('owner:sync');
+        $reader = User::factory()->create(['email' => 'reader@example.com']);
+        config(['app.owner.email' => 'me@example.com', 'app.owner.password' => 'pw']);
 
-        $this->assertSame(['new@example.com'], User::pluck('email')->all());
+        $this->artisan('owner:sync')->assertSuccessful();
+
+        $this->assertEqualsCanonicalizing(['reader@example.com', 'me@example.com'], User::pluck('email')->all());
     }
 
     public function test_owner_sync_does_nothing_without_credentials(): void

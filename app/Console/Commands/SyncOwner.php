@@ -23,7 +23,7 @@ class SyncOwner extends Command
             return self::SUCCESS;
         }
 
-        $user = User::firstOrNew(['email' => $email]);
+        $user = User::firstOrNew(['email' => mb_strtolower(trim($email))]);
 
         if (! $user->exists || ! Hash::check($password, $user->password)) {
             $user->forceFill([
@@ -32,9 +32,6 @@ class SyncOwner extends Command
                 'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();
         }
-
-        // Only one account may exist: drop any previous owner.
-        User::whereKeyNot($user->getKey())->delete();
 
         $this->info("Owner account ready: {$email}");
 
