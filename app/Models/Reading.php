@@ -40,9 +40,14 @@ class Reading extends Model
     /** Plain-text excerpt of the Markdown content. */
     public function excerpt(int $limit = 180): string
     {
-        $text = preg_replace('/[#>*_`~\[\]\(\)!-]+/', ' ', (string) $this->content);
+        $text = (string) $this->content;
+        $text = preg_replace('/!\[[^\]]*\]\([^)]*\)/', ' ', $text);           // images
+        $text = preg_replace('/\[([^\]]*)\]\([^)]*\)/', '$1', $text);          // links -> text
+        $text = preg_replace('/^\s{0,3}(#{1,6}|>+|[-*+]|\d+[.)])\s+/m', '', $text); // block markers
+        $text = preg_replace('/(\*\*|__|\*|`+|~~)/', '', $text);                 // inline markers
+        $text = trim(preg_replace('/\s+/', ' ', strip_tags($text)));
 
-        return Str::limit(trim(preg_replace('/\s+/', ' ', $text)), $limit);
+        return Str::limit($text, $limit);
     }
 
     /** Case-insensitive title search; % and _ are matched literally. Blank = no filter. */

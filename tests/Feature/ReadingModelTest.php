@@ -73,4 +73,16 @@ class ReadingModelTest extends TestCase
 
         $this->assertArrayNotHasKey('content', $reading->toMcpArray(false));
     }
+
+    public function test_excerpt_strips_markdown_but_keeps_words_intact(): void
+    {
+        $reading = Reading::factory()->make([
+            'content' => "## Heading\n\nIt is **rapid task-switching**, see [the study](https://x.test) and `code`.\n\n> A quote\n\n- item one\n1. item two\n\n![img](https://x.test/a.png)",
+        ]);
+
+        $this->assertSame(
+            'Heading It is rapid task-switching, see the study and code. A quote item one item two',
+            $reading->excerpt(),
+        );
+    }
 }

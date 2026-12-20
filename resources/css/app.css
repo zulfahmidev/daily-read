@@ -131,3 +131,8 @@
 .reading-prose :where(code):not(:where(pre *)) {
     @apply bg-muted rounded px-1.5 py-0.5 font-normal before:content-none after:content-none;
 }
+
+.reading-prose :where(blockquote p)::before,
+.reading-prose :where(blockquote p)::after {
+    content: none;
+}
