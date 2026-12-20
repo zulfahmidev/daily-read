@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import TextLink from '@/components/text-link';
 import AuthLayout from '@/layouts/auth-layout';
 
 type LoginForm = {
@@ -34,7 +35,7 @@ export default function Login({ status }: LoginProps) {
     };
 
     return (
-        <AuthLayout title="Daily Read" description="Sign in to continue reading">
+        <AuthLayout title="Daily Read" description="Log in to continue reading">
             <Head title="Log in" />
 
             <form className="flex flex-col gap-6" onSubmit={submit}>
@@ -80,6 +81,13 @@ export default function Login({ status }: LoginProps) {
                         Log in
                     </Button>
                 </div>
+
+                <p className="text-muted-foreground text-center text-sm">
+                    New here?{' '}
+                    <TextLink href={route('register')} tabIndex={5}>
+                        Create an account
+                    </TextLink>
+                </p>
             </form>
 
             {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}

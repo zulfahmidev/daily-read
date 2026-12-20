@@ -14,20 +14,35 @@ export interface ReadingSummary {
     id: number;
     date: string;
     title: string;
-    category: string;
+    category: string | null;
     excerpt: string;
     reading_time: number;
     liked: boolean;
+    read: boolean;
+}
+
+export interface CategoryOption {
+    id: number;
+    name: string;
+}
+
+export type ReadingStatus = 'all' | 'unread' | 'read' | 'liked';
+
+export interface ReadingFilters {
+    search: string;
+    category: number | null;
+    status: ReadingStatus;
 }
 
 export interface Reading {
     id: number;
     date: string;
     title: string;
-    category: string;
+    category: string | null;
     content: string;
     reading_time: number;
     liked: boolean;
+    read: boolean;
 }
 
 export interface Paginated<T> {

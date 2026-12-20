@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Reading;
+use App\Models\ReadingState;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -12,10 +15,17 @@ class DatabaseSeeder extends Seeder
     {
         \Illuminate\Support\Facades\Artisan::call('owner:sync');
 
+        $categories = collect([
+            'Productivity' => 'Practical habits for focus and deep work.',
+            'Philosophy' => 'Ideas from great thinkers, applied to everyday life.',
+            'Science' => 'Plain-language explanations of how the world works.',
+            'History' => 'Stories from the past that explain the present.',
+        ])->map(fn ($description, $name) => Category::firstOrCreate(['name' => $name], ['description' => $description]));
+
         Reading::factory()->create([
+            'category_id' => $categories['Productivity']->id,
             'date' => now()->toDateString(),
             'title' => 'The Quiet Power of Doing One Thing at a Time',
-            'category' => 'Productivity',
             'content' => <<<'MD'
 Most of us believe we are good at multitasking. The research says otherwise: what we call multitasking is really **rapid task-switching**, and every switch carries a cost.
 
@@ -35,7 +45,14 @@ It feels slow at first. Then, quietly, you notice you finish more—and remember
 MD,
         ]);
 
-        Reading::factory()->liked()->create(['date' => now()->subDay()->toDateString(), 'title' => 'Why Stoics Wrote Letters to Themselves', 'category' => 'Philosophy']);
-        Reading::factory()->count(14)->sequence(fn ($s) => ['date' => now()->subDays($s->index + 2)->toDateString()])->create();
+        $stoics = Reading::factory()->create(['date' => now()->subDay()->toDateString(), 'title' => 'Why Stoics Wrote Letters to Themselves', 'category_id' => $categories['Philosophy']->id]);
+        Reading::factory()->count(14)->sequence(fn ($s) => [
+            'date' => now()->subDays($s->index + 2)->toDateString(),
+            'category_id' => $categories->values()[$s->index % 4]->id,
+        ])->create();
+
+        if ($owner = User::where('email', config('app.owner.email'))->first()) {
+            ReadingState::firstOrCreate(['user_id' => $owner->id, 'reading_id' => $stoics->id], ['liked' => true, 'read_at' => now()]);
+        }
     }
 }

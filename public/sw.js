@@ -3,7 +3,7 @@
  * - Pages (HTML navigations and Inertia JSON visits): network-first, cached for offline reading.
  * - Never touches /mcp, auth endpoints, or non-GET requests; logging out clears cached pages.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `daily-read-static-${VERSION}`;
 const PAGE_CACHE = `daily-read-pages-${VERSION}`;
 const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/logo.svg', '/manifest.json'];
