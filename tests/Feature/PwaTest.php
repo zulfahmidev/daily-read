@@ -13,6 +13,9 @@ class PwaTest extends TestCase
         $this->assertSame('Daily Read', $manifest['name']);
         $this->assertSame('standalone', $manifest['display']);
         $this->assertSame('/', $manifest['start_url']);
+        // System bars use the page background, not the orange brand colour.
+        $this->assertSame('#FAFAF9', $manifest['theme_color']);
+        $this->assertSame('#FAFAF9', $manifest['background_color']);
 
         $sizes = collect($manifest['icons'])->pluck('sizes')->all();
         $this->assertContains('192x192', $sizes);

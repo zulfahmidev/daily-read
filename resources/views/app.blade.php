@@ -7,8 +7,7 @@
         <title inertia>{{ config('app.name', 'Daily Read') }}</title>
 
         <meta name="description" content="Your daily reading, written by Claude.">
-        <meta name="theme-color" content="#FAF9F7" media="(prefers-color-scheme: light)">
-        <meta name="theme-color" content="#0F0E0D" media="(prefers-color-scheme: dark)">
+        <meta name="theme-color" content="#FAFAF9">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Daily Read">
@@ -26,6 +25,7 @@
                     var a = localStorage.getItem('appearance') || 'system';
                     var dark = a === 'dark' || (a === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
                     document.documentElement.classList.toggle('dark', dark);
+                    document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0F0E0D' : '#FAFAF9');
                 } catch (e) {}
             })();
         </script>

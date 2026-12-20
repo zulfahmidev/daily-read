@@ -86,12 +86,17 @@ export default function Show({ reading }: { reading: Reading }) {
                         {reading.title}
                     </h1>
                     <div className="text-muted-foreground mt-5 flex items-center gap-3 text-sm">
-                        <time dateTime={reading.date}>{formatDate(reading.date)}</time>
-                        <span aria-hidden>·</span>
-                        <span className="inline-flex items-center gap-1.5">
-                            <Clock className="size-3.5" />
-                            {readingTimeLabel(reading.reading_time)}
-                        </span>
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                            <time dateTime={reading.date} className="whitespace-nowrap">
+                                <span className="sm:hidden">{formatDate(reading.date, 'short')}</span>
+                                <span className="hidden sm:inline">{formatDate(reading.date)}</span>
+                            </time>
+                            <span aria-hidden>·</span>
+                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                                <Clock className="size-3.5" />
+                                {readingTimeLabel(reading.reading_time)}
+                            </span>
+                        </div>
                         <LikeButton readingId={reading.id} liked={reading.liked} className="ml-auto" />
                     </div>
                 </header>

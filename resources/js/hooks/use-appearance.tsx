@@ -8,6 +8,8 @@ const applyTheme = (appearance: Appearance) => {
     const isDark = appearance === 'dark' || (appearance === 'system' && prefersDark());
 
     document.documentElement.classList.toggle('dark', isDark);
+    // Keep the browser / installed-app system bars in the page background colour.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0F0E0D' : '#FAFAF9');
 };
 
 const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
