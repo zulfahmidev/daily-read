@@ -22,6 +22,8 @@ An installable reading app. An AI assistant (Gemini, Claude, or any MCP client) 
 | `OWNER_EMAIL` | yes | Owner login email. This account is created or updated on every start. Anyone else can sign up at `/register` |
 | `OWNER_PASSWORD` | yes | Owner login password. To change it, update the variable and redeploy |
 | `MCP_TOKEN` | yes | Secret for the MCP endpoint. Generate: `openssl rand -hex 32`. If empty, MCP is disabled |
+| `READING_RETENTION_DAYS` | no | Delete readings older than this many days when `POST /api/readings/prune` is called, e.g. `90`. Empty = disabled |
+| `READING_PRUNE_KEEP_LIKED` | no | Default `true`: old readings that someone liked are kept. Set `false` to delete them too |
 | `SESSION_LIFETIME` | no | Minutes, default `43200` (30 days) |
 | `SESSION_SECURE_COOKIE` | no | Default `true`. Set to `false` only when testing over plain HTTP |
 
@@ -109,6 +111,23 @@ claude mcp add --transport http daily-read https://<your-domain>/mcp \
 > Every morning at 06:00: use the Daily Read app. First call `list_categories` to read each category's description and see which categories get the most likes and reads. Then call `list_readings` with `sort: "most_liked"` to see what readers enjoy, and again for the last 14 days to avoid repeating topics. Write one new reading: 5–8 minutes long, in English, well-structured Markdown with a few subheadings, no top-level title heading. Follow the chosen category's description. Save it with `create_reading`, using today's date and an existing category.
 
 Set up the categories first, for example: *"Create a category News with the description: neutral summary of today's most important tech news, 3–5 minutes."*
+
+---
+
+## Cleanup API
+
+Delete old readings from your own cron job (cron-job.org, Dokploy Schedules, etc.):
+
+```bash
+curl -X POST https://<your-domain>/api/readings/prune \
+  -H "Authorization: Bearer <MCP_TOKEN>" -H "Accept: application/json"
+```
+
+The response looks like `{"deleted":3,"retention_days":90,"cutoff_date":"2026-09-21","kept_liked":true}`.
+
+- A reading's age is measured from its `date`.
+- Readings dated before `cutoff_date` (today minus `READING_RETENTION_DAYS`) are deleted, together with every reader's like and read status for them.
+- If `READING_RETENTION_DAYS` is not set, the call returns `422` and deletes nothing.
 
 ---
 
