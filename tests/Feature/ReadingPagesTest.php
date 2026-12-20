@@ -92,16 +92,28 @@ class ReadingPagesTest extends TestCase
         $this->actingAs($this->user)->get('/readings/999')->assertNotFound();
     }
 
-    public function test_like_toggles(): void
+    public function test_like_sets_the_given_value_idempotently(): void
     {
         $reading = Reading::factory()->create();
 
         $this->actingAs($this->user)->from("/readings/{$reading->id}")
-            ->post("/readings/{$reading->id}/like")
+            ->post("/readings/{$reading->id}/like", ['liked' => true])
             ->assertRedirect("/readings/{$reading->id}");
         $this->assertTrue($reading->fresh()->liked);
 
-        $this->actingAs($this->user)->post("/readings/{$reading->id}/like");
+        // A repeated "like" (e.g. from a stale page) must not undo it.
+        $this->actingAs($this->user)->post("/readings/{$reading->id}/like", ['liked' => true]);
+        $this->assertTrue($reading->fresh()->liked);
+
+        $this->actingAs($this->user)->post("/readings/{$reading->id}/like", ['liked' => false]);
+        $this->assertFalse($reading->fresh()->liked);
+    }
+
+    public function test_like_requires_a_boolean(): void
+    {
+        $reading = Reading::factory()->create();
+
+        $this->actingAs($this->user)->post("/readings/{$reading->id}/like", [])->assertSessionHasErrors('liked');
         $this->assertFalse($reading->fresh()->liked);
     }
 }

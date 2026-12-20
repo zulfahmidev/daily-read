@@ -10,6 +10,7 @@ services:
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?Set APP_KEY}
       APP_URL: ${APP_URL:?Set APP_URL, e.g. https://read.example.com}
+      APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
       OWNER_EMAIL: ${OWNER_EMAIL:?Set OWNER_EMAIL}
       OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD}
       MCP_TOKEN: ${MCP_TOKEN:?Set MCP_TOKEN}

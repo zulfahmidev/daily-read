@@ -38,6 +38,8 @@ WORKDIR /var/www/html
 COPY --chown=www-data:www-data --from=vendor /app /var/www/html
 COPY --chown=www-data:www-data --from=assets /app/public/build /var/www/html/public/build
 COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/
+COPY --chmod=644 docker/nginx/conf.d/ /etc/nginx/conf.d/
+COPY --chmod=644 docker/nginx/server-opts.d/daily-read-log.conf /etc/nginx/server-opts.d/daily-read-log.conf
 
 USER root
 RUN mkdir -p database/data storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \

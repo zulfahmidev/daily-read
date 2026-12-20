@@ -22,14 +22,17 @@ export default function LikeButton({ readingId, liked, variant = 'icon', classNa
         e.stopPropagation();
         if (pending) return;
 
-        setOptimistic(!optimistic);
+        const next = !optimistic;
+        setOptimistic(next);
         setPending(true);
         router.post(
             route('readings.like', readingId),
-            {},
+            { liked: next },
             {
                 preserveScroll: true,
                 preserveState: true,
+                // Drop prefetched pages so no stale "liked" state is shown afterwards.
+                onSuccess: () => router.flushAll(),
                 onError: () => setOptimistic(liked),
                 onFinish: () => setPending(false),
             },

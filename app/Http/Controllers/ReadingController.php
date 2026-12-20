@@ -50,9 +50,12 @@ class ReadingController extends Controller
         ]);
     }
 
-    public function toggleLike(Reading $reading): RedirectResponse
+    /** Sets (not flips) the like, so a stale page can never undo the owner's choice. */
+    public function like(Request $request, Reading $reading): RedirectResponse
     {
-        $reading->update(['liked' => ! $reading->liked]);
+        $data = $request->validate(['liked' => ['required', 'boolean']]);
+
+        $reading->update(['liked' => (bool) $data['liked']]);
 
         return back();
     }

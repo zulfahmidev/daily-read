@@ -17,6 +17,7 @@ A private, installable reading app. Claude writes a reading every day through **
 | --- | --- | --- |
 | `APP_KEY` | yes | Laravel encryption key. Generate: `php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"` |
 | `APP_URL` | yes | Public URL, e.g. `https://read.example.com` |
+| `APP_TIMEZONE` | recommended | Your timezone, e.g. `Asia/Jakarta`. Used as "today" when Claude creates a reading without a date. Default `UTC` |
 | `OWNER_EMAIL` | yes | Your login email |
 | `OWNER_PASSWORD` | yes | Your login password. To change it, update the variable and redeploy |
 | `MCP_TOKEN` | yes | Secret for the MCP endpoint. Generate: `openssl rand -hex 32`. If empty, MCP is disabled |
@@ -41,6 +42,7 @@ Every time the container starts, it:
    ```env
    APP_KEY=base64:...
    APP_URL=https://read.example.com
+   APP_TIMEZONE=Asia/Jakarta
    OWNER_EMAIL=you@example.com
    OWNER_PASSWORD=a-long-password
    MCP_TOKEN=64-hex-characters...
@@ -77,7 +79,7 @@ claude mcp add --transport http daily-read https://<your-domain>/mcp \
   --header "Authorization: Bearer <MCP_TOKEN>"
 ```
 
-> Treat the URL with the token like a password. If it leaks, change `MCP_TOKEN` and redeploy.
+> Treat the URL with the token like a password. If it leaks, change `MCP_TOKEN` and redeploy. Use a long random token (`openssl rand -hex 32`). The container's nginx log already hides the token. If you turn on request logging in Dokploy/Traefik, use the Bearer-header form instead, or keep those logs private.
 
 ### Tools
 
