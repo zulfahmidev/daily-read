@@ -1,9 +1,9 @@
 /* Daily Read service worker.
  * - /build/* and icons: cache-first (file names are content-hashed).
  * - Pages (HTML navigations and Inertia JSON visits): network-first, cached for offline reading.
- * - Never touches /mcp, auth endpoints, or non-GET requests; logging out clears cached pages.
+ * - Never touches /mcp, auth pages, or non-GET requests; logging in, signing up or out clears cached pages.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const STATIC_CACHE = `daily-read-static-${VERSION}`;
 const PAGE_CACHE = `daily-read-pages-${VERSION}`;
 const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/logo.svg', '/manifest.json'];
@@ -21,7 +21,8 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-const isBypassed = (url) => url.pathname.startsWith('/mcp') || ['/login', '/logout'].includes(url.pathname);
+const AUTH_PATHS = ['/login', '/logout', '/register'];
+const isBypassed = (url) => url.pathname.startsWith('/mcp') || AUTH_PATHS.includes(url.pathname);
 const isStatic = (url) => url.pathname.startsWith('/build/') || url.pathname.startsWith('/icons/') || /\.(svg|png|ico|woff2?)$/.test(url.pathname);
 
 // Inertia visits share URLs with full page loads, so store them under a distinct key.
@@ -61,7 +62,8 @@ self.addEventListener('fetch', (event) => {
 
     if (url.origin !== self.location.origin) return;
 
-    if (request.method === 'POST' && url.pathname === '/logout') {
+    // Signing in, signing up or out: forget cached pages so the next person never sees them.
+    if (request.method === 'POST' && AUTH_PATHS.includes(url.pathname)) {
         event.waitUntil(caches.delete(PAGE_CACHE));
         return;
     }

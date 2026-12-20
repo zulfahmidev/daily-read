@@ -88,6 +88,7 @@ class ReadingController extends Controller
 
     private function state(Request $request, Reading $reading): ReadingState
     {
-        return ReadingState::firstOrNew(['user_id' => $request->user()->id, 'reading_id' => $reading->id]);
+        // createOrFirst survives a concurrent insert (e.g. auto-mark-read racing a like).
+        return ReadingState::createOrFirst(['user_id' => $request->user()->id, 'reading_id' => $reading->id]);
     }
 }

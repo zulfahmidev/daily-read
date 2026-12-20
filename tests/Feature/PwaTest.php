@@ -34,4 +34,13 @@ class PwaTest extends TestCase
     {
         $this->get('/login')->assertSee('rel="manifest" href="/manifest.json"', false);
     }
+
+    public function test_service_worker_never_caches_auth_pages_and_clears_pages_on_auth_changes(): void
+    {
+        $sw = file_get_contents(public_path('sw.js'));
+
+        $this->assertMatchesRegularExpression("/AUTH_PATHS = \\[[^\\]]*'\\/register'/", $sw);
+        $this->assertMatchesRegularExpression("/AUTH_PATHS = \\[[^\\]]*'\\/login'/", $sw);
+        $this->assertStringContainsString("request.method === 'POST' && AUTH_PATHS.includes(url.pathname)", $sw);
+    }
 }

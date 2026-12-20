@@ -1,6 +1,6 @@
 import AppLogoIcon from '@/components/app-logo-icon';
 import ThemeToggle from '@/components/theme-toggle';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { LogOut } from 'lucide-react';
 import { ReactNode } from 'react';
 
@@ -19,6 +19,7 @@ export default function ReaderLayout({ children, header }: { children: ReactNode
                             href={route('logout')}
                             method="post"
                             as="button"
+                            onSuccess={() => router.flushAll()}
                             aria-label="Log out"
                             title="Log out"
                             className="text-muted-foreground hover:text-foreground hover:bg-accent flex size-8 items-center justify-center rounded-full transition-colors"
