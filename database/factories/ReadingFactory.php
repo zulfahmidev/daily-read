@@ -14,14 +14,8 @@ class ReadingFactory extends Factory
         return [
             'date' => fake()->dateTimeBetween('-60 days')->format('Y-m-d'),
             'title' => rtrim(fake()->sentence(5), '.'),
-            'category' => fake()->randomElement(['Philosophy', 'Science', 'History', 'Productivity', 'Technology']),
+            'category_id' => \App\Models\Category::factory(),
             'content' => "## ".fake()->sentence()."\n\n".implode("\n\n", fake()->paragraphs(6)),
-            'liked' => false,
         ];
-    }
-
-    public function liked(): static
-    {
-        return $this->state(['liked' => true]);
     }
 }

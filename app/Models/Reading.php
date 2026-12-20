@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Reading extends Model
@@ -15,16 +17,67 @@ class Reading extends Model
 
     public const WORDS_PER_MINUTE = 200;
 
-    protected $fillable = ['date', 'title', 'category', 'content', 'liked'];
+    public const STATUSES = ['all', 'unread', 'read', 'liked'];
 
-    protected $attributes = ['liked' => false];
+    protected $fillable = ['date', 'title', 'category_id', 'content'];
 
     protected function casts(): array
     {
         return [
             'date' => 'date:Y-m-d',
-            'liked' => 'boolean',
         ];
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /** Per-user like / read rows. */
+    public function states(): HasMany
+    {
+        return $this->hasMany(ReadingState::class);
+    }
+
+    /** Adds aggregate `like_count` and `read_count` across all users. */
+    public function scopeWithStats(Builder $query): Builder
+    {
+        return $query->withCount([
+            'states as like_count' => fn ($q) => $q->where('liked', true),
+            'states as read_count' => fn ($q) => $q->whereNotNull('read_at'),
+        ]);
+    }
+
+    /** Adds `is_liked` and `user_read_at` for one user. */
+    public function scopeWithUserState(Builder $query, User $user): Builder
+    {
+        if (is_null($query->getQuery()->columns)) {
+            $query->select('readings.*');
+        }
+
+        $state = fn (string $column) => ReadingState::query()
+            ->select($column)
+            ->whereColumn('reading_user.reading_id', 'readings.id')
+            ->where('reading_user.user_id', $user->getKey())
+            ->limit(1);
+
+        return $query->addSelect([
+            'is_liked' => $state('liked'),
+            'user_read_at' => $state('read_at'),
+        ]);
+    }
+
+    /** Filter by one user's status: all | unread | read | liked. */
+    public function scopeStatus(Builder $query, User $user, ?string $status): Builder
+    {
+        $mine = fn ($q) => $q->where('user_id', $user->getKey());
+
+        return match ($status) {
+            'read' => $query->whereHas('states', fn ($q) => $mine($q)->whereNotNull('read_at')),
+            'unread' => $query->whereDoesntHave('states', fn ($q) => $mine($q)->whereNotNull('read_at')),
+            'liked' => $query->whereHas('states', fn ($q) => $mine($q)->where('liked', true)),
+            default => $query,
+        };
     }
 
     /** Estimated reading time in whole minutes (minimum 1). */
@@ -70,8 +123,9 @@ class Reading extends Model
             'id' => $this->id,
             'date' => $this->date?->format('Y-m-d'),
             'title' => $this->title,
-            'category' => $this->category,
-            'liked' => (bool) $this->liked,
+            'category' => $this->category?->name,
+            'like_count' => (int) ($this->like_count ?? $this->states()->where('liked', true)->count()),
+            'read_count' => (int) ($this->read_count ?? $this->states()->whereNotNull('read_at')->count()),
             'reading_time_minutes' => $this->reading_time,
         ];
 
