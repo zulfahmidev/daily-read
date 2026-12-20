@@ -34,14 +34,14 @@ export default function ReadingCard({ reading, featured = false }: { reading: Re
                 <div className="min-w-0 flex-1">
                     <h2
                         className={cn(
-                            'group-hover:text-brand font-serif leading-snug font-medium tracking-tight text-balance transition-colors',
+                            'group-hover:text-brand font-serif leading-snug font-medium tracking-tight text-balance transition-colors [overflow-wrap:anywhere]',
                             featured ? 'text-[1.7rem]' : 'text-[1.35rem]',
                             reading.read && 'text-foreground/60',
                         )}
                     >
                         {reading.title}
                     </h2>
-                    <p className={cn('text-muted-foreground mt-2 text-[15px] leading-relaxed', featured ? 'line-clamp-3' : 'line-clamp-2')}>
+                    <p className={cn('text-muted-foreground mt-2 text-[15px] leading-relaxed [overflow-wrap:anywhere]', featured ? 'line-clamp-3' : 'line-clamp-2')}>
                         {reading.excerpt}
                     </p>
                 </div>

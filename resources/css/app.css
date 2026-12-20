@@ -112,6 +112,8 @@
     @apply prose prose-stone dark:prose-invert max-w-none font-serif;
     font-size: 1.1875rem;
     line-height: 1.75;
+    /* Long URLs or words wrap instead of widening the page on phones. */
+    overflow-wrap: anywhere;
     --tw-prose-links: var(--brand);
     --tw-prose-invert-links: var(--brand);
     --tw-prose-quote-borders: var(--brand);
@@ -135,4 +137,23 @@
 .reading-prose :where(blockquote p)::before,
 .reading-prose :where(blockquote p)::after {
     content: none;
+}
+
+/* Wide tables and code scroll inside their own box, never the whole page. */
+.reading-prose :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
+}
+
+.reading-prose :where(pre) {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
+}
+
+.reading-prose :where(img, video, iframe) {
+    max-width: 100%;
+    height: auto;
 }

@@ -77,12 +77,12 @@ export default function Show({ reading }: { reading: Reading }) {
                 <ArrowLeft className="size-4" /> All readings
             </Link>
 
-            <article className="mx-auto mt-6 max-w-[42rem]">
+            <article className="mx-auto mt-6 max-w-[42rem] min-w-0">
                 <header className="mb-10">
                     {reading.category && (
                         <span className="bg-brand-soft text-brand inline-block rounded-full px-3 py-1 text-xs font-semibold">{reading.category}</span>
                     )}
-                    <h1 className="mt-4 font-serif text-[2.1rem] leading-[1.15] font-medium tracking-tight text-balance sm:text-5xl">
+                    <h1 className="mt-4 font-serif text-[2.1rem] leading-[1.15] font-medium tracking-tight text-balance [overflow-wrap:anywhere] sm:text-5xl">
                         {reading.title}
                     </h1>
                     <div className="text-muted-foreground mt-5 flex items-center gap-3 text-sm">
